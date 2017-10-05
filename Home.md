@@ -1,5 +1,3 @@
-Welcome to the NaaCS wiki!
-
 ## NaaCS Openwhisk Module 
 ---
 ## 1. Testbed informations
@@ -72,11 +70,90 @@ Folder : /home/kongseokhwan/openwhisk/naacs
 
 #### 3.3 beem 모듈 action 생성
 
-----
-## Reference Sites
 
-https://github.com/apache/incubator-openwhisk/blob/master/tools/ubuntu-setup/README.md
+## 4. NaaCS Openwhsk REST API calls
 
-https://github.com/apache/incubator-openwhisk/blob/master/docs/cli.md
+- **중요**. 기본적으로 namespace 는 **guest** 를 사용
 
+- X.509 를 bypass 시키기 위해, admin/password 와 10001 포트의 proxy 서버를 활용
+
+#### 4.1 Trigger
+
+	curl -u $USERNAME:$PASSWORD http://172.17.0.1:10001/api/v1/namespaces/guest/triggers | python -m json.tool
+
+**Output**
+
+	[
+    {
+        "annotations": [],
+        "name": "DdosAttackDetection",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    },
+    {
+        "annotations": [],
+        "name": "SwitchErrorDetection",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    }	
+	]
+
+#### 4.2 Action
+
+	curl -u $USERNAME:$PASSWORD http://172.17.0.1:10001/api/v1/namespaces/guest/actions | python -m json.tool
+
+**Output**
+
+	[
+    {
+        "annotations": [
+            {
+                "key": "exec",
+                "value": "python:2"
+            }
+        ],
+        "name": "mail",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    },
+    {
+        "annotations": [
+            {
+                "key": "exec",
+                "value": "python:2"
+            }
+        ],
+        "name": "slack",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    }
+	]
+
+
+#### 4.3 Rule
+
+	curl -u $USERNAME:$PASSWORD http://172.17.0.1:10001/api/v1/namespaces/guest/rules | python -m json.tool
+
+**Output**
+
+	[
+    {
+        "annotations": [],
+        "name": "DdosAttackRule",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    },
+    {
+        "annotations": [],
+        "name": "SwitchErrorRule",
+        "namespace": "guest",
+        "publish": false,
+        "version": "0.0.1"
+    }
+	]
 
