@@ -1,0 +1,82 @@
+Welcome to the NaaCS wiki!
+
+## NaaCS Openwhisk Module 
+---
+## 1. Testbed informations
+
+Server : 35.187.147.69
+
+Key : kongseokhwan.ppk
+
+Folder : /home/kongseokhwan/openwhisk/naacs
+
+
+## 2. NaaCS Openwhisk 초기화 작업
+
+- API Host 설정 및 SSL 인증 관련 초기화 작업이 필요함
+
+	./bin/wsk property set --apihost 172.17.0.1
+
+	./bin/wsk property set --auth `cat ansible/files/auth.guest`
+
+## 3. NaaCS Openwhsk Action 모듈 생성
+
+#### 3.1 Slack 모듈 action 생성
+
+- Docker 기반 Slack action 모듈 컴파일 & 패키징
+
+
+		 /home/kongseokhwan/openwhisk/naacs/actions/kulcloud/py-slack
+
+		 docker run --rm -v "$PWD:/tmp" openwhisk/python2action sh -c "cd tmp; virtualenv virtualenv; source virtualenv/bin/activate; pip install -r requirements.txt;"
+
+		 zip -r slack.zip virtualenv __main__.py
+
+
+- Openwhisk Slack action 모듈 registration
+
+		wsk -i action create slack --kind python:2 --main slack slack.zip
+
+- Openwhisk Slack action 모듈 실행
+
+		wsk -i action invoke slack --blocking --result --param token "xoxb-172489925216-BNFydvGBHzqkzMsDfrGgvwiJ" --param channel "#alert" --param message "ddos attack detection"
+
+	현재 Slack action 모듈은 **token**, **channel**, **message** 를 argument 로 가짐.
+
+	token 의 경우 https://kulcloud-alert.slack.com/services/B53UQLRUP 에서 확인하 수 있음 (https://kulcloud-alert.slack.com 채널)
+
+
+#### 3.2 Mail 모듈 action 생성
+
+- Docker 기반 Mail action 모듈 컴파일 & 패키징
+
+		 /home/kongseokhwan/openwhisk/naacs/actions/kulcloud/py-mail
+
+		 docker run --rm -v "$PWD:/tmp" openwhisk/python2action sh -c "cd tmp; virtualenv virtualenv; source virtualenv/bin/activate; pip install -r requirements.txt;"
+
+		 zip -r mail.zip virtualenv __main__.py
+
+
+- Openwhisk Mail action 모듈 registration
+
+		wsk -i action create mail --kind python:2 --main mail mail.zip
+
+- Openwhisk Mail action 모듈 실행
+
+		wsk -i action invoke mail --blocking --result --param user_mail " kongseokhwan@gmail.com" --param message "ddos attack detection"
+
+	현재 Mail action 모듈은 **user_mail**, **message** 를 argument 로 가짐.
+
+	현재 sender 는 **alert@kulcloud.net** 으로 되어 있음.
+
+
+#### 3.3 beem 모듈 action 생성
+
+----
+## Reference Sites
+
+https://github.com/apache/incubator-openwhisk/blob/master/tools/ubuntu-setup/README.md
+
+https://github.com/apache/incubator-openwhisk/blob/master/docs/cli.md
+
+
