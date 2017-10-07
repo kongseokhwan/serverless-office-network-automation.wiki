@@ -13,9 +13,18 @@ Folder : /home/kongseokhwan/openwhisk/naacs
 
 - API Host 설정 및 SSL 인증 관련 초기화 작업이 필요함
 
-	./bin/wsk property set --apihost 172.17.0.1
 
-	./bin/wsk property set --auth `cat ansible/files/auth.guest`
+		./bin/wsk property set --apihost 172.17.0.1
+	
+		./bin/wsk property set --auth `cat ansible/files/auth.guest`
+		
+		cat ansible/files/auth.guest output 은 다음과 같음 
+		
+		23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP
+		
+		23bc46b1-71f6-4ed5-8c54-816aa4f8c502 ==> USERNAME
+		
+		123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP ==> PASSWORD
 
 ## 3. NaaCS Openwhsk Action 모듈 생성
 
