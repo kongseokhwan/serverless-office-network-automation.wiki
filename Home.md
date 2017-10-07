@@ -166,3 +166,20 @@ Folder : /home/kongseokhwan/openwhisk/naacs
     }
 	]
 
+---
+
+#### * Reference sites
+
+- nodejs ip-address IPv4/6 parsing module
+
+https://github.com/beaugunderson/ip-address
+
+https://github.com/whitequark/ipaddr.js
+
+https://github.com/rs/node-netmask
+
+https://github.com/arminhammer/node-cidr#IPv4+reverse
+
+- nodejs Validator
+
+https://www.npmjs.com/package/validator
