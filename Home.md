@@ -29,6 +29,7 @@ Folder : /home/kongseokhwan/openwhisk/naacs
 ## 3. NaaCS Openwhsk Action 모듈 생성
 
 #### 3.1 Slack 모듈 action 생성
+----
 
 - Docker 기반 Slack action 모듈 컴파일 & 패키징
 
