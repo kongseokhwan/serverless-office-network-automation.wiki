@@ -167,6 +167,147 @@ Folder : /home/kongseokhwan/openwhisk/naacs
     }
 	]
 
+## 5. NaaCS Kafka 초기화 작업
+
+- NaaCS kafka 는 zookeeper / kafka / kafka connector / postgresql 로 구성됨.
+
+- Naacs kafka 는 postgresql 에 저장된 정보를 producing 하고 consumer app 에게 전달됨.
+
+#### 5.1 Kafka installation
+
+http://debezium.io/docs/tutorial 참고
+
+java installation (Confluent Kafka 설치를 위해 필수 설치 필요)
+
+	sudo add-apt-repository ppa:webupd8team/java
+	
+	sudo apt-get update
+	
+	sudo apt-get install oracle-java8-installer
+	
+	sudo update-alternatives --config java
+	
+	
+
+
+#### 5.2 Kafka start
+
+(1) Confluent 사용 시 (Recommended)
+
+https://docs.confluent.io/current/quickstart.html
+
+(1-1) 모든 프로세스 사용 하는 경우
+
+	$ confluent start
+
+(1-2) Kafka connect 사용 하는 경우
+
+	$ confluent start schema-registry
+	
+	$ connect-standalone /etc/schema-registry/connect-avro-standalone.properties /etc/kafka-connect-jdbc/source-quickstart-sqlite.properties
+	
+* https://docs.confluent.io/current/connect/connect-jdbc/docs/source_connector.html#quickstart 참고
+
+(1-3) Kafka Postgresql Connect 설정 파일 (/etc/kafka-connect-jdbc/source-quickstart-postgres.properties)
+	
+	name=test-source-postgres-jdbc-autoincrement
+	connector.class=io.confluent.connect.jdbc.JdbcSourceConnector
+	tasks.max=10
+	connection.url=jdbc:postgresql://127.0.0.1:5432/postgres?user=postgres&password=postgres
+	mode=incrementing
+	incrementing.column.name=equip_id
+	topic.prefix=test-postgres-jdbc-
+	
+(1-4) Kafka Postgresql connect example
+
+Kafka side start:
+
+	$ confluent start schema-registry
+	
+	$ connect-standalone /etc/schema-registry/connect-avro-standalone.properties /etc/kafka-connect-jdbc/source-quickstart-postgres.properties
+	
+Kafka consumer side start:
+	
+	$ kafka-avro-console-consumer --new-consumer --bootstrap-server localhost:9092 --topic test-postgres-jdbc-playground --from-beginning
+	
+(*) FAQs
+
+* Postgres 설치 시 설정 문제
+
+/etc/postgresql/9.5/main/pg_hba.conf 에서 다음 설정 필요
+
+	local   all             all                                     trust
+
+* Postgres 접속 시 기본 패스워드가 설정되어 있지 않아서 안되는 경우가 있음
+
+		sudo -u postgres psql postgres
+		
+		# \password postgres
+
+		Enter new password: 
+
+
+/etc/postgres
+
+
+(2) Debezium 사용 시
+
+http://debezium.io/docs/tutorial
+
+(1) Start Zookeeper
+
+	$ docker run -it --rm --name zookeeper -p 2181:2181 -p 2888:2888 -p 3888:3888 debezium/zookeeper:0.6
+	
+(2) Start Kafka
+
+	$ docker run -it --rm --name kafka -p 9092:9092 --link zookeeper:zookeeper debezium/kafka:0.6
+	
+(3) Start Database (MySQL)
+
+	$ docker run -it --rm --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=debezium -e MYSQL_USER=mysqluser -e MYSQL_PASSWORD=mysqlpw debezium/example-mysql:0.6
+	
+(4) Start Kafka Connect
+
+	$ docker run -it --rm --name connect -p 8083:8083 -e GROUP_ID=1 -e CONFIG_STORAGE_TOPIC=my_connect_configs -e OFFSET_STORAGE_TOPIC=my_connect_offsets --link zookeeper:zookeeper --link kafka:kafka --link mysql:mysql debezium/connect:0.6
+
+
+
+#### 5.2 Kafka python client module installation
+
+https://github.com/confluentinc/confluent-kafka-python 참고
+
+confluent-kafka-python 의 dependency 모듈 설치를 위해 하단 링크 참고. 다음 링크를 참고해서 APT Repo 가 업데이트 되어야만 상기 python 모듈이 설치됨. 
+
+librdkafka >= 0.9.1 이 문제가 되는 경우가 많음.
+
+https://docs.confluent.io/current/installation.html#installation-apt 
+
+
+kafka python client example (test_con.py)
+
+	!/usr/bin/python
+
+	from confluent_kafka import Consumer, KafkaError
+
+	c = Consumer({'bootstrap.servers': '172.17.0.3:9092', 'group.id': 'kong',
+              'default.topic.config': {'auto.offset.reset': 'smallest'}})
+	c.subscribe(['dbserver1.inventory.customers'])
+	running = True
+	while running:
+	    msg = c.poll()
+    		if not msg.error():
+        		print('Received message: %s' % msg.value().decode('utf-8'))
+		elif msg.error().code() != KafkaError._PARTITION_EOF:
+        	print(msg.error())
+        	running = False
+		c.close()
+
+- bootstrap.servers : kafka server IP + Port
+
+- group.id : 아무 unique 한 이름 이면 됨
+
+- dbserver1.inventory.custmers : 관심 있는 topic 이름
+
 ---
 
 #### * Reference sites
