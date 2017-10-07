@@ -183,3 +183,8 @@ https://github.com/arminhammer/node-cidr#IPv4+reverse
 - nodejs Validator
 
 https://www.npmjs.com/package/validator
+
+- nodejs basic authorization
+
+https://www.haykranen.nl/2011/06/21/basic-http-authentication-in-node-js-using-the-request-module/
+
