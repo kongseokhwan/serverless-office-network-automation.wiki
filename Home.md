@@ -80,6 +80,22 @@ Folder : /home/kongseokhwan/openwhisk/naacs
 
 #### 3.3 beem 모듈 action 생성
 
+- Docker 기반 Mail action 모듈 컴파일 & 패키징
+
+		 /home/kongseokhwan/openwhisk/naacs/actions/kulcloud/py-beem
+
+		 docker run --rm -v "$PWD:/tmp" openwhisk/python2action sh -c "cd tmp; virtualenv virtualenv; source virtualenv/bin/activate; pip install -r requirements.txt;"
+
+		 zip -r beem.zip virtualenv __main__.py
+
+
+- Openwhisk BEEM action 모듈 registration
+
+		wsk -i action create beem --kind python:2 --main beem beem.zip
+
+- Openwhisk BEEM action 모듈 실행
+
+		wsk -i action invoke mail --blocking --result --param user_mail " kongseokhwan@gmail.com" --param message "ddos attack detection"
 
 ## 4. NaaCS Openwhsk REST API calls
 
