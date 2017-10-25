@@ -2,11 +2,17 @@
 ---
 ## 1. Testbed informations
 
-Server : 35.187.147.69
+NaaCS Server : 35.187.147.69
 
 Key : kongseokhwan.ppk
 
 Folder : /home/kongseokhwan/openwhisk/naacs
+
+Kafka Server (DB + Kafka + ML) : 35.201.232.113
+
+Key : seokhwan_kong.ppk
+
+Folder : /home/seokhwan_kong/naacs
 
 
 ## 2. NaaCS Openwhisk 초기화 작업
@@ -245,7 +251,21 @@ Kafka side start:
 Kafka consumer side start:
 	
 	$ kafka-avro-console-consumer --new-consumer --bootstrap-server localhost:9092 --topic test-postgres-jdbc-playground --from-beginning
-	
+
+## 6. NaaCS ML Start
+
+	$ cd /home/seokhwan_kong/naacs/ml/venv/skt_core
+
+	$ python main.py -a timeseries --byte-mM=0.0,0.8 -l portscan helperfunc/flow_2017-09-21.csv out
+
+	$ cd result_timeseries
+
+	$ python -m SimpleHTTPServer 8182
+
+- Web 을 통해 결과 값을 pdf 형태로 개시
+
+#### 5.1 Kafka installation
+
 (*) FAQs
 
 * Postgres 설치 시 설정 문제
