@@ -101,7 +101,26 @@ Folder : /home/seokhwan_kong/naacs
 
 - Openwhisk BEEM action 모듈 실행
 
-		wsk -i action invoke mail --blocking --result --param user_mail " kongseokhwan@gmail.com" --param message "ddos attack detection"
+		wsk -i action invoke beem --blocking --result --param device_name "se_prism"  --param controller "203.255.254.106:7171" --param acl_number "11" --param match_order "deny" --param src_host "1.0.0.11" --param src_mask "0.0.0.255" --param protocol "ip" --param dst_host "" --param dst_mask ""
+
+#### 3.4 reboot 모듈 action 생성
+
+- Docker 기반 reboot action 모듈 컴파일 & 패키징
+
+		 /home/kongseokhwan/openwhisk/naacs/actions/kulcloud/py-beem-reboot
+
+		 docker run --rm -v "$PWD:/tmp" openwhisk/python2action sh -c "cd tmp; virtualenv virtualenv; source virtualenv/bin/activate; pip install -r requirements.txt;"
+
+		 zip -r reboot.zip virtualenv __main__.py
+
+
+- Openwhisk reboot action 모듈 registration
+
+		wsk -i action create reboot --kind python:2 --main reboot reboot.zip
+
+- Openwhisk reboot action 모듈 실행
+
+		wsk -i action invoke reboot --blocking --result --param controller "203.255.254.106:7171" --param  device_name "se_prism"
 
 ## 4. NaaCS Openwhsk REST API calls
 
